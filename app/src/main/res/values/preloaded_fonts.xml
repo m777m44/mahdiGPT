@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <array name="preloaded_fonts">
+        <item>fonts/inter_regular.ttf</item>
+        <item>fonts/inter_medium.ttf</item>
+        <item>fonts/inter_semibold.ttf</item>
+        <item>fonts/inter_bold.ttf</item>
+        <item>fonts/jetbrains_mono_regular.ttf</item>
+        <item>fonts/jetbrains_mono_medium.ttf</item>
+    </array>
+</resources>
