@@ -6,20 +6,15 @@ import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
-import android.text.Editable;
-import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.View;
 import android.view.animation.AccelerateDecelerateInterpolator;
-import android.view.animation.Animation;
-import android.view.animation.AnimationUtils;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.FrameLayout;
@@ -29,17 +24,12 @@ import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.app.ActivityCompat;
-import androidx.core.content.ContextCompat;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-public class Main extends Activity {
+public class Main extends android.app.Activity {
 
     private static final int REQ_AUDIO = 100;
     private LinearLayout chatContainer;
@@ -59,7 +49,6 @@ public class Main extends Activity {
     private int currentTab = 0;
     private boolean darkMode = true;
 
-    // Project builder state
     private EditText projName, projDesc;
     private LinearLayout featureList;
     private TextView buildStatus, codePreview;
@@ -69,12 +58,7 @@ public class Main extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         buildUI();
-        addBotMessage("مرحباً! أنا **mahdi gpt** — مساعدك الذكي المتخصص في بناء المشاريع الضخمة وتطبيقات APK من الصفر إلى الاحتراف.\n\n" +
-            "🔹 **بناء مشاريع كاملة** — من الفكرة إلى APK جاهز\n" +
-            "🔹 **توليد كود** — Java, Kotlin, XML, Gradle, Python\n" +
-            "🔹 **تصميم واجهات** — Material 3, animations, dark/light\n" +
-            "🔹 **تحليل وتحسين** — أداء، أمان، بنية\n\n" +
-            "أخبرني ماذا تريد بناؤه.");
+        addBotMessage("مرحبا! أنا mahdi gpt — مساعدك الذكي المتخصص في بناء المشاريع الضخمة وتطبيقات APK من الصفر إلى الاحتراف.\n\nأخبرني ماذا تريد بناؤه.");
         initSpeech();
     }
 
@@ -82,13 +66,11 @@ public class Main extends Activity {
         root = new FrameLayout(this);
         root.setBackgroundColor(darkMode ? 0xFF0D1117 : 0xFFF5F5F5);
 
-        // Top bar
         LinearLayout topBar = new LinearLayout(this);
         topBar.setOrientation(LinearLayout.HORIZONTAL);
         topBar.setGravity(Gravity.CENTER_VERTICAL);
         topBar.setPadding(dp(16), dp(12), dp(16), dp(12));
         topBar.setBackgroundColor(darkMode ? 0xFF161B22 : 0xFFFFFFFF);
-        topBar.setElevation(dp(4));
 
         TextView title = new TextView(this);
         title.setText("mahdi gpt");
@@ -98,46 +80,35 @@ public class Main extends Activity {
         LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1);
         topBar.addView(title, titleParams);
 
-        ImageButton themeBtn = new ImageButton(this);
-        themeBtn.setImageResource(android.R.drawable.ic_menu_day);
+        Button themeBtn = new Button(this);
+        themeBtn.setText("☀");
         themeBtn.setBackgroundColor(Color.TRANSPARENT);
+        themeBtn.setTextColor(darkMode ? 0xFFFFFFFF : 0xFF1F2328);
         themeBtn.setOnClickListener(v -> toggleTheme());
-        topBar.addView(themeBtn, new LinearLayout.LayoutParams(dp(40), dp(40)));
+        topBar.addView(themeBtn, new LinearLayout.LayoutParams(dp(48), dp(48)));
 
-        // Content area
         contentArea = new FrameLayout(this);
-        LinearLayout.LayoutParams contentParams = new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, 0, 1);
+        LinearLayout.LayoutParams contentParams = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1);
 
-        // Chat panel
         chatPanel = createChatPanel();
         contentArea.addView(chatPanel);
-
-        // Project panel
         projectPanel = createProjectPanel();
         projectPanel.setVisibility(View.GONE);
         contentArea.addView(projectPanel);
-
-        // Builder panel
         builderPanel = createBuilderPanel();
         builderPanel.setVisibility(View.GONE);
         contentArea.addView(builderPanel);
-
-        // Settings panel
         settingsPanel = createSettingsPanel();
         settingsPanel.setVisibility(View.GONE);
         contentArea.addView(settingsPanel);
 
-        // Bottom nav
         bottomNav = createBottomNav();
 
         LinearLayout mainLayout = new LinearLayout(this);
         mainLayout.setOrientation(LinearLayout.VERTICAL);
-        mainLayout.addView(topBar, new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        mainLayout.addView(topBar, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         mainLayout.addView(contentArea, contentParams);
-        mainLayout.addView(bottomNav, new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        mainLayout.addView(bottomNav, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
         root.addView(mainLayout);
         setContentView(root);
@@ -162,7 +133,6 @@ public class Main extends Activity {
         inputRow.setGravity(Gravity.CENTER_VERTICAL);
 
         voiceBtn = new ImageButton(this);
-        voiceBtn.setImageResource(android.R.drawable.ic_btn_speak_now);
         voiceBtn.setBackgroundColor(Color.TRANSPARENT);
         voiceBtn.setOnClickListener(v -> toggleVoice());
         inputRow.addView(voiceBtn, new LinearLayout.LayoutParams(dp(40), dp(40)));
@@ -182,7 +152,6 @@ public class Main extends Activity {
         inputRow.addView(inputField, inputParams);
 
         sendBtn = new ImageButton(this);
-        sendBtn.setImageResource(android.R.drawable.ic_menu_send);
         sendBtn.setBackgroundColor(Color.TRANSPARENT);
         sendBtn.setOnClickListener(v -> sendMessage());
         inputRow.addView(sendBtn, new LinearLayout.LayoutParams(dp(40), dp(40)));
@@ -199,14 +168,10 @@ public class Main extends Activity {
 
         LinearLayout wrapper = new LinearLayout(this);
         wrapper.setOrientation(LinearLayout.VERTICAL);
-        wrapper.addView(chatScroll, new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
-        wrapper.addView(typingRow, new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-        wrapper.addView(inputRow, new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-        panel.addView(wrapper, new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.MATCH_PARENT));
+        wrapper.addView(chatScroll, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
+        wrapper.addView(typingRow, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        wrapper.addView(inputRow, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        panel.addView(wrapper, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.MATCH_PARENT));
         return panel;
     }
 
@@ -226,14 +191,12 @@ public class Main extends Activity {
         projName = new EditText(this);
         projName.setHint("اسم المشروع");
         styleEditText(projName);
-        panel.addView(projName, new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        panel.addView(projName, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
         projDesc = new EditText(this);
         projDesc.setHint("وصف المشروع ومتطلباته");
         styleEditText(projDesc);
-        panel.addView(projDesc, new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, dp(100)));
+        panel.addView(projDesc, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(100)));
 
         TextView featHeader = new TextView(this);
         featHeader.setText("الميزات:");
@@ -261,8 +224,7 @@ public class Main extends Activity {
         genBtn.setBackgroundColor(darkMode ? 0xFF238636 : 0xFF1A7F37);
         genBtn.setTextColor(0xFFFFFFFF);
         genBtn.setOnClickListener(v -> generateProjectPlan());
-        panel.addView(genBtn, new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        panel.addView(genBtn, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
         codePreview = new TextView(this);
         codePreview.setText("");
@@ -272,8 +234,7 @@ public class Main extends Activity {
         codePreview.setPadding(dp(8), dp(8), dp(8), dp(8));
         ScrollView sv = new ScrollView(this);
         sv.addView(codePreview);
-        LinearLayout.LayoutParams svParams = new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, 0, 1);
+        LinearLayout.LayoutParams svParams = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1);
         svParams.setMargins(0, dp(8), 0, 0);
         panel.addView(sv, svParams);
 
@@ -301,19 +262,17 @@ public class Main extends Activity {
         buildProgress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         buildProgress.setMax(100);
         buildProgress.setProgress(0);
-        panel.addView(buildProgress, new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        panel.addView(buildProgress, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
         Button buildBtn = new Button(this);
         buildBtn.setText("بدء البناء");
         buildBtn.setBackgroundColor(darkMode ? 0xFF1F6FEB : 0xFF0969DA);
         buildBtn.setTextColor(0xFFFFFFFF);
         buildBtn.setOnClickListener(v -> startBuild());
-        panel.addView(buildBtn, new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        panel.addView(buildBtn, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
         TextView info = new TextView(this);
-        info.setText("\n• Gradle 8.x\n• Android SDK 34\n• Kotlin 1.9\n• Material 3\n• ProGuard/R8\n• Signing & Alignment\n• GitHub Actions CI");
+        info.setText("\nGradle 8.x | Android SDK 34 | Kotlin 1.9 | Material 3 | ProGuard/R8 | Signing & Alignment | GitHub Actions CI");
         info.setTextColor(darkMode ? 0xFFC9D1D9 : 0xFF1F2328);
         info.setTextSize(12);
         panel.addView(info);
@@ -348,8 +307,7 @@ public class Main extends Activity {
         about.setBackgroundColor(darkMode ? 0xFF21262D : 0xFFF6F8FA);
         about.setTextColor(darkMode ? 0xFFFFFFFF : 0xFF1F2328);
         about.setOnClickListener(v -> Toast.makeText(this, "mahdi gpt — مساعد AI متخصص في بناء المشاريع الضخمة وAPK", Toast.LENGTH_LONG).show());
-        panel.addView(about, new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        panel.addView(about, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
         return panel;
     }
@@ -362,21 +320,16 @@ public class Main extends Activity {
         nav.setPadding(0, dp(4), 0, dp(4));
 
         String[] labels = {"محادثة", "مشروع", "بناء", "إعدادات"};
-        int[] icons = {android.R.drawable.ic_menu_edit, android.R.drawable.ic_menu_add, android.R.drawable.ic_menu_manage, android.R.drawable.ic_menu_preferences};
         for (int i = 0; i < labels.length; i++) {
             final int idx = i;
             LinearLayout btn = new LinearLayout(this);
             btn.setOrientation(LinearLayout.VERTICAL);
             btn.setGravity(Gravity.CENTER);
             btn.setPadding(dp(4), dp(4), dp(4), dp(4));
-            ImageButton ib = new ImageButton(this);
-            ib.setImageResource(icons[i]);
-            ib.setBackgroundColor(Color.TRANSPARENT);
             TextView tv = new TextView(this);
             tv.setText(labels[i]);
             tv.setTextSize(10);
             tv.setTextColor(darkMode ? 0xFF8B949E : 0xFF6E7781);
-            btn.addView(ib, new LinearLayout.LayoutParams(dp(24), dp(24)));
             btn.addView(tv);
             btn.setOnClickListener(v -> switchTab(idx));
             nav.addView(btn, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
@@ -410,10 +363,7 @@ public class Main extends Activity {
     private String generateResponse(String input) {
         String lower = input.toLowerCase(Locale.ROOT);
         if (lower.contains("بناء") || lower.contains("مشروع") || lower.contains("تطبيق") || lower.contains("apk")) {
-            return "سأبني لك تطبيق APK كامل واحترافي. أخبرني بالتفاصيل:\n\n" +
-                "1. اسم التطبيق\n2. فكرة التطبيق ووظائفه\n3. الألوان المفضلة\n4. الميزات المطلوبة\n\n" +
-                "مثال: \"تطبيق متجر إلكتروني باسم MahdiShop مع سلة مشتريات ودفع\"\n\n" +
-                "سأولد الكود الكامل وأبني الـ APK فوراً. انتقل إلى تبويب 'مشروع' لبدء البناء.";
+            return "سأبني لك تطبيق APK كامل واحترافي. أخبرني بالتفاصيل:\n\n1. اسم التطبيق\n2. فكرة التطبيق ووظائفه\n3. الألوان المفضلة\n4. الميزات المطلوبة\n\nسأولد الكود الكامل وأبني الـ APK فوراً. انتقل إلى تبويب 'مشروع' لبدء البناء.";
         } else if (lower.contains("كود") || lower.contains("برمجة") || lower.contains("تطوير")) {
             return "أستطيع كتابة أي كود تحتاجه:\n• تطبيقات Android (Kotlin/Java)\n• Backend (Node.js, Python, Go)\n• Frontend (React, Vue, Flutter)\n• قواعد بيانات\n• APIs و Microservices\n\nاكتب طلبك بالتفصيل وسأقدم الكود كاملاً ومنظماً.";
         } else if (lower.contains("تصميم") || lower.contains("ui") || lower.contains("واجهة")) {
@@ -423,9 +373,7 @@ public class Main extends Activity {
         } else if (lower.contains("github") || lower.contains("مستودع")) {
             return "أستطيع العمل مع GitHub:\n• إنشاء مستودعات\n• رفع كود\n• تشغيل CI/CD\n• بناء APK via Actions\n• إدارة releases\n\nأخبرني بما تريد فعله مع GitHub.";
         } else {
-            return "فهمت طلبك: \"" + input + "\"\n\nبصفتي mahdi gpt المتخصص في بناء المشاريع الضخمة وتطبيقات APK، سأحلل طلبك وأقدم لك:\n\n" +
-                "✅ خطة عمل مفصلة\n✅ كود كامل ومنظم\n✅ أفضل الممارسات الحديثة\n✅ بناء APK جاهز للنشر\n\n" +
-                "أخبرني بالمزيد من التفاصيل لأبدأ البناء فوراً.";
+            return "فهمت طلبك: \"" + input + "\"\n\nبصفتي mahdi gpt المتخصص في بناء المشاريع الضخمة وتطبيقات APK، سأحلل طلبك وأقدم لك:\n\n✅ خطة عمل مفصلة\n✅ كود كامل ومنظم\n✅ أفضل الممارسات الحديثة\n✅ بناء APK جاهز للنشر\n\nأخبرني بالمزيد من التفاصيل لأبدأ البناء فوراً.";
         }
     }
 
@@ -507,17 +455,14 @@ public class Main extends Activity {
         tv.setTextSize(14);
         bubble.addView(tv);
 
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         params.gravity = isUser ? Gravity.END : Gravity.START;
         params.setMargins(dp(8), dp(4), dp(8), dp(4));
         wrapper.addView(bubble, params);
 
-        // entrance animation
         bubble.setAlpha(0f);
         bubble.setTranslationY(dp(20));
-        bubble.animate().alpha(1f).translationY(0).setDuration(300)
-            .setInterpolator(new AccelerateDecelerateInterpolator()).start();
+        bubble.animate().alpha(1f).translationY(0).setDuration(300).setInterpolator(new AccelerateDecelerateInterpolator()).start();
 
         return wrapper;
     }
@@ -533,13 +478,12 @@ public class Main extends Activity {
 
     private void toggleVoice() {
         if (isListening) {
-            speechRecognizer.stopListening();
+            if (speechRecognizer != null) speechRecognizer.stopListening();
             isListening = false;
-            voiceBtn.setImageResource(android.R.drawable.ic_btn_speak_now);
             return;
         }
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-            ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.RECORD_AUDIO}, REQ_AUDIO);
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_AUDIO);
             return;
         }
         startListening();
@@ -549,9 +493,8 @@ public class Main extends Activity {
         Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
         intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
         intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ar-SA");
-        speechRecognizer.startListening(intent);
+        if (speechRecognizer != null) speechRecognizer.startListening(intent);
         isListening = true;
-        voiceBtn.setImageResource(android.R.drawable.ic_menu_close_clear_cancel);
     }
 
     private void initSpeech() {
@@ -562,8 +505,8 @@ public class Main extends Activity {
                 @Override public void onBeginningOfSpeech() {}
                 @Override public void onRmsChanged(float rmsdB) {}
                 @Override public void onBufferReceived(byte[] buffer) {}
-                @Override public void onEndOfSpeech() { isListening = false; voiceBtn.setImageResource(android.R.drawable.ic_btn_speak_now); }
-                @Override public void onError(int error) { isListening = false; voiceBtn.setImageResource(android.R.drawable.ic_btn_speak_now); }
+                @Override public void onEndOfSpeech() { isListening = false; }
+                @Override public void onError(int error) { isListening = false; }
                 @Override public void onResults(Bundle results) {
                     ArrayList<String> matches = results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
                     if (matches != null && !matches.isEmpty()) {
@@ -571,7 +514,6 @@ public class Main extends Activity {
                         sendMessage();
                     }
                     isListening = false;
-                    voiceBtn.setImageResource(android.R.drawable.ic_btn_speak_now);
                 }
                 @Override public void onPartialResults(Bundle partialResults) {}
                 @Override public void onEvent(int eventType, Bundle params) {}
@@ -582,7 +524,6 @@ public class Main extends Activity {
     private void toggleTheme() {
         darkMode = !darkMode;
         Toast.makeText(this, darkMode ? "الثيم الداكن" : "الثيم الفاتح", Toast.LENGTH_SHORT).show();
-        // Rebuild UI
         buildUI();
         addBotMessage("تم تغيير الثيم. مرحباً مجدداً في mahdi gpt!");
     }
@@ -596,8 +537,7 @@ public class Main extends Activity {
         bg.setCornerRadius(dp(8));
         bg.setColor(darkMode ? 0xFF21262D : 0xFFF6F8FA);
         et.setBackground(bg);
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         params.setMargins(0, dp(8), 0, dp(8));
         et.setLayoutParams(params);
     }
