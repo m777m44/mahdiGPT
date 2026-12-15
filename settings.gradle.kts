@@ -33,5 +33,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "mahdiGPT"
+rootProject.name = "HEROESAGENTS"
 include(":app")
