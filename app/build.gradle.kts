@@ -7,18 +7,33 @@ plugins {
 }
 
 android {
-    namespace = "com.mahdi.gpt"
+    namespace = "com.heroes.gpt"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.mahdi.gpt"
+        applicationId = "com.heroes.gpt"
         minSdk = 24
         targetSdk = 34
-        versionCode = 3
-        versionName = "3.0.0"
+        versionCode = 13
+        versionName = "13.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
             useSupportLibrary = true
+        }
+    }
+
+    signingConfigs {
+        create("debug") {
+            storeFile = rootProject.file("keystore/debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+        create("release") {
+            storeFile = rootProject.file("keystore/release.keystore")
+            storePassword = System.getenv("RELEASE_STORE_PASSWORD") ?: "heroes123"
+            keyAlias = System.getenv("RELEASE_KEY_ALIAS") ?: "heroes"
+            keyPassword = System.getenv("RELEASE_KEY_PASSWORD") ?: "heroes123"
         }
     }
 
@@ -66,6 +81,7 @@ android {
         jniLibs {
             useLegacyPackaging = true
         }
+        mergeDexFallbacks = true
     }
 }
 
